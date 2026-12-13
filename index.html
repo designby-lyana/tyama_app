@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F5F1">
+<title>Тяма — прототип v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: #E9E7E1; color: #15171C; font-family: Onest, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 48px; overflow: hidden; }
+  a { color: #3049E6; } a:hover { color: #1F35B8; }
+  button { font-family: inherit; }
+
+  #phone { --k: 1; width: calc(390px * var(--k)); height: calc(844px * var(--k)); position: relative; flex: none; border-radius: calc(44px * var(--k)); overflow: hidden; box-shadow: 0 0 0 calc(10px * var(--k)) #15171C, 0 30px 60px rgba(21, 23, 28, 0.25); background: #F6F5F1; }
+  #screen { width: 390px; height: 844px; transform: scale(var(--k)); transform-origin: 0 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+  #screen::-webkit-scrollbar { display: none; }
+
+  #side { width: 300px; max-height: 844px; display: flex; flex-direction: column; gap: 16px; }
+  .logo { font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -0.04em; }
+  .logo span { display: inline-block; background: #FFE14D; padding: 0 0.06em; border-radius: 0.08em; transform: rotate(-3deg); }
+  .sub { margin: 0; font-size: 14px; line-height: 20px; color: #5A5D66; }
+  #screen-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+  #screen-list a { display: block; padding: 9px 12px; border-radius: 12px; color: #15171C; text-decoration: none; font-size: 15px; line-height: 20px; font-weight: 500; }
+  #screen-list a:hover { background: #F6F5F1; }
+  #screen-list a[aria-current="page"] { background: #FFE14D; font-weight: 700; }
+  #screen-title { font-size: 13px; line-height: 18px; color: #5A5D66; }
+  #menu-toggle { display: none; }
+
+  @media (max-width: 900px) {
+    body { display: block; background: #F6F5F1; overflow: hidden; }
+    #phone { margin: 0 auto; border-radius: 0; box-shadow: none; }
+    #side { position: fixed; inset: 0; width: auto; max-height: none; background: rgba(246, 245, 241, 0.98); padding: 72px 20px 24px; box-sizing: border-box; transform: translateY(-100%); transition: transform 0.25s ease; z-index: 10; }
+    body.menu-open #side { transform: none; }
+    #menu-toggle { display: flex; position: fixed; top: max(8px, env(safe-area-inset-top)); right: 8px; z-index: 11; height: 36px; padding: 0 14px; align-items: center; gap: 6px; border-radius: 999px; border: 1px solid #E1DED6; background: rgba(255, 255, 255, 0.92); color: #15171C; font: 600 14px Onest, system-ui, sans-serif; cursor: pointer; }
+  }
+  @media (prefers-reduced-motion: reduce) { #side { transition: none; } }
+</style>
+</head>
+<body>
+  <button id="menu-toggle" type="button" aria-controls="side">Екрани</button>
+  <nav id="side" aria-label="Екрани прототипу">
+    <div class="logo" aria-label="тяма">т<span>я</span>ма</div>
+    <p class="sub">Прототип v2: від входу до готової тямки. Натискай кнопки на екрані або обирай екран у списку.</p>
+    <div id="screen-title" aria-live="polite"></div>
+    <ol id="screen-list"></ol>
+  </nav>
+  <main id="phone"><div id="screen"></div></main>
+  <script src="screens.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

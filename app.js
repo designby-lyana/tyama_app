@@ -11,6 +11,11 @@
     renderVals() { return {}; }
   }
 
+  // Шар даних (backend.js) підключається сюди: guard перед показом екрана, onDraw після малювання.
+  const HOOKS = window.TYAMA_HOOKS || {};
+  window.TYAMA_APP = { current: function () { return { id: currentId, props: currentProps, comp: currentComp }; } };
+  let currentComp = null;
+
   const byId = {};
   SCREENS.forEach(function (s) {
     s.Component = s.make(DCLogic);
@@ -120,7 +125,7 @@
 
   const stage = document.getElementById('screen');
   const phone = document.getElementById('phone');
-  const APP = document.body.dataset.mode === 'app';
+  const APP = document.body.dataset.mode !== 'screens';
   const list = document.getElementById('screen-list') || document.createElement('ol');
   const titleEl = document.getElementById('screen-title') || document.createElement('div');
 
@@ -131,6 +136,7 @@
     if (s.id === 'Main' || s.id === 'Home' || s.id === 'ChildAgreed') fromMessage = false;
     currentId = s.id; currentProps = props;
     const comp = new s.Component(props);
+    currentComp = comp;
     let drawn = false;
     function draw() {
       // Під час перемальовування зберігаємо те, що дитина вже ввела в поля.
@@ -150,6 +156,7 @@
         if (scrollers.length === inner.length) scrollers.forEach(function (el, i) { el.scrollTop = inner[i]; });
       }
       drawn = true;
+      if (HOOKS.onDraw) HOOKS.onDraw(s.id, props, stage, comp);
     }
     comp._rerender = draw;
     draw();
@@ -198,8 +205,14 @@
     const id = decodeURIComponent(q === -1 ? h : h.slice(0, q)) || SCREENS[0].id;
     const params = {};
     if (q !== -1) new URLSearchParams(h.slice(q + 1)).forEach(function (v, k) { params[k] = v; });
-    show(id, params);
+    if (!HOOKS.guard) { show(id, params); return; }
+    const seq = ++routeSeq;
+    Promise.resolve(HOOKS.guard(id, params)).then(function (to) {
+      if (seq !== routeSeq) return;
+      if (to && to !== h) location.replace('#' + to); else show(id, params);
+    }, function () { if (seq === routeSeq) show(id, params); });
   }
+  let routeSeq = 0;
   window.addEventListener('hashchange', route);
   window.addEventListener('resize', fit);
   const toggle = document.getElementById('menu-toggle');

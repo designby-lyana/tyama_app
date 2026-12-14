@@ -95,16 +95,19 @@
   }
 
   // Варіанти екранів (props полотна) і які з них відкриваються з якої кнопки.
-  const VARIANT_PROPS = { AiConsent: 'who', ParentDone: 'result' };
+  const VARIANT_PROPS = { AiConsent: 'who', ParentDone: 'result', NewRequest: 'from' };
   const VARIANT_LABELS = {
     'AiConsent?who=Батьки': '0г. Згода на ШІ: батьки',
     'AiConsent?who=Сам(а), від порогу віку': '0г. Згода на ШІ: сам(а), від порогу віку',
     'ParentDone?result=Погодились': 'Б2. Батьки погодились',
-    'ParentDone?result=Відмовились': 'Б2. Батьки відмовились'
+    'ParentDone?result=Відмовились': 'Б2. Батьки відмовились',
+    'NewRequest?from=Лише матеріали': '4. Що розбираємо: після матеріалів',
+    'NewRequest?from=Повідомлення і матеріали': '4. Що розбираємо: після повідомлення'
   };
-  let currentId = null, currentProps = {};
+  let currentId = null, currentProps = {}, fromMessage = false;
   function linkParams(target, text) {
     text = (text || '').trim();
+    if (target === 'NewRequest' && fromMessage) return '?from=' + encodeURIComponent('Повідомлення і матеріали');
     if (currentId === 'Age' && target === 'AiConsent') return '?who=' + encodeURIComponent('Сам(а), від порогу віку');
     if (currentId === 'AiConsent' && target === 'ParentDone' && text === 'Не погоджуюсь') return '?result=' + encodeURIComponent('Відмовились');
     return '';
@@ -124,6 +127,8 @@
   function show(id, params) {
     const s = byId[id] || SCREENS[0];
     const props = Object.assign(defaults(s), params || {});
+    if (s.id === 'Ask') fromMessage = true;
+    if (s.id === 'Main' || s.id === 'Home' || s.id === 'ChildAgreed') fromMessage = false;
     currentId = s.id; currentProps = props;
     const comp = new s.Component(props);
     let drawn = false;

@@ -126,11 +126,25 @@
     const props = Object.assign(defaults(s), params || {});
     currentId = s.id; currentProps = props;
     const comp = new s.Component(props);
+    let drawn = false;
     function draw() {
+      // Під час перемальовування зберігаємо те, що дитина вже ввела в поля.
+      const prev = drawn ? Array.from(stage.querySelectorAll('input:not([type=checkbox]):not([type=radio]), textarea')).map(function (f) { return f.value; }) : null;
       const frag = document.createDocumentFragment();
       const scope = comp.renderVals() || {};
       s.tpl.childNodes.forEach(function (ch) { build(ch, scope, frag); });
+      const SCROLLERS = '[style*="overflow-y: auto"], [style*="overflow: auto"]';
+      const top = stage.scrollTop;
+      const inner = Array.from(stage.querySelectorAll(SCROLLERS)).map(function (el) { return el.scrollTop; });
       stage.replaceChildren(frag);
+      if (prev) {
+        const fields = stage.querySelectorAll('input:not([type=checkbox]):not([type=radio]), textarea');
+        if (fields.length === prev.length) fields.forEach(function (f, i) { f.value = prev[i]; });
+        stage.scrollTop = top;
+        const scrollers = stage.querySelectorAll(SCROLLERS);
+        if (scrollers.length === inner.length) scrollers.forEach(function (el, i) { el.scrollTop = inner[i]; });
+      }
+      drawn = true;
     }
     comp._rerender = draw;
     draw();

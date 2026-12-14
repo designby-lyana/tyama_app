@@ -33,6 +33,8 @@
   #screen-list a:hover { background: #F6F5F1; }
   #screen-list a[aria-current="page"] { background: #FFE14D; font-weight: 700; }
   #screen-title { font-size: 13px; line-height: 18px; color: #5A5D66; }
+  #comment-link { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #8A8D95; color: #15171C; text-decoration: none; font-size: 15px; font-weight: 600; }
+  #comment-link:hover { background: #F6F5F1; }
   #menu-toggle { display: none; }
 
   @media (max-width: 900px) {
@@ -51,6 +53,7 @@
     <div class="logo" aria-label="тяма">т<span>я</span>ма</div>
     <p class="sub">Усі екрани прототипу для дизайнера, зокрема стани, на які не веде жодна кнопка. <a href="./">Відкрити як застосунок</a></p>
     <div id="screen-title" aria-live="polite"></div>
+    <a id="comment-link" href="#" target="_blank" rel="noopener"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5a7.5 7.5 0 01-11 6.6L4 20l1.1-4.3A7.5 7.5 0 1120 12.5z"/></svg>Коментар до цього екрана</a>
     <ol id="screen-list"></ol>
   </nav>
   <main id="phone"><div id="screen"></div></main>

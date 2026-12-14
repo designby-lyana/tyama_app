@@ -158,6 +158,12 @@
     const key = s.id + (vp ? '?' + vp + '=' + props[vp] : '');
     const label = VARIANT_LABELS[key] || s.title;
     titleEl.textContent = label;
+    const cl = document.getElementById('comment-link');
+    if (cl) {
+      const url = location.origin + location.pathname + '#' + key;
+      cl.href = 'https://github.com/designby-lyana/tyama_app/issues/new?title=' + encodeURIComponent('Екран «' + label + '»: ') +
+        '&body=' + encodeURIComponent('Екран: ' + label + '\nПосилання: ' + url + '\n\nКоментар:\n');
+    }
     document.title = APP ? 'Тяма' : label + ' — Тяма, прототип v2';
     list.querySelectorAll('a').forEach(function (a) {
       if (a.dataset.key === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');

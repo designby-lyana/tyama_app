@@ -58,7 +58,9 @@
     over_email_send_rate_limit: 'Забагато кодів поспіль. Зачекай хвилину й спробуй ще.',
     email_address_not_authorized: 'Поки Тяма в тесті, код приходить лише на пошти тестувальників.',
     otp_expired: 'Код не підійшов або застарів. Надішли новий.',
-    invalid_credentials: 'Код не підійшов. Перевір цифри.'
+    invalid_credentials: 'Код не підійшов. Перевір цифри.',
+    no_ai_consent: 'Без згоди на ШІ фото не надсилаються. Її можна дати в налаштуваннях.',
+    too_many_photos: 'Забагато фото в одній тямці. Розбий на дві.'
   };
   function errText(e) {
     const m = (e && (e.code || e.message)) || '';
@@ -115,9 +117,13 @@
     return active ? null : home(st);
   }
 
+  // Розширення (photos.js тощо) реєструють свої обробники кнопок і малювання.
+  const EXT = [];
+
   // Кнопки: [екран, куди веде, текст кнопки або null] → дія
   async function appClick(from, to, text, a) {
     const c = cur();
+    for (const x of EXT) { if (x.click && (await x.click(from, to, text, a)) === true) return; }
     if (from === 'Welcome' && to === 'Main') return go('EmailEntry?mode=' + encodeURIComponent('Вхід'));
     if (from === 'Signup' && to === 'Main') return go('EmailEntry?mode=' + encodeURIComponent('Вхід'));
     if (from === 'Signup' && to === 'Age') {
@@ -215,8 +221,9 @@
   }
 
   let pollTimer = null;
-  function appDraw(id) {
+  function appDraw(id, props, st, comp) {
     clearInterval(pollTimer);
+    EXT.forEach(function (x) { if (x.draw) { try { x.draw(id, props, comp); } catch (e) { console.error(e); } } });
     if (id === 'CodeEntry') {
       const slot = stage.querySelector('[data-slot="email"]');
       if (slot) slot.textContent = store.get('loginEmail') || '';
@@ -277,6 +284,7 @@
     q('del').onclick = async function () {
       if (q('del').dataset.sure !== '1') { q('del').dataset.sure = '1'; q('del').textContent = 'Так, видалити назавжди'; return; }
       try {
+        if (window.TYAMA_BACKEND.beforeDelete) await window.TYAMA_BACKEND.beforeDelete();
         await rpc('delete_my_account');
         await sb.auth.signOut({ scope: 'local' }); forgetLocal();
         el.remove(); go('Welcome'); toast('Акаунт і всі дані видалено.');
@@ -347,6 +355,9 @@
     const fn = MODE === 'parent' ? parentClick : appClick;
     Promise.resolve(fn(from, to, text, a)).catch(function (err) { busy(a, false); toast(errText(err)); });
   }, true);
+
+  window.TYAMA_BACKEND = { sb: sb, rpc: rpc, toast: toast, busy: busy, go: go, cur: cur, stage: stage, overlay: overlay,
+    errText: errText, ERR: ERR, extend: function (x) { EXT.push(x); }, beforeDelete: null };
 
   window.TYAMA_HOOKS = {
     guard: MODE === 'parent' ? parentGuard : appGuard,

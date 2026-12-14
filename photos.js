@@ -266,23 +266,52 @@
       if (/^Орієнтуємось:/.test(d.textContent)) d.style.display = 'none';
     });
   }
+  let prepTimer = null, retried = false;
   function drawPreparing() {
+    clearInterval(prepTimer);
     const m = meta(); const n = m.sentCount;
-    const li = stage.querySelector('ol li');
-    if (li && n) li.lastElementChild.textContent = 'Отримали ' + n + ' фото';
+    const steps = Array.from(stage.querySelectorAll('ol li'));
     const sub = stage.querySelector('h1 + p');
-    if (sub && n) sub.textContent = 'Фото збережено. Розбір запрацює, щойно підключимо генерацію.';
     const kicker = stage.querySelector('h1') && stage.querySelector('h1').previousElementSibling;
     if (kicker && m.subject) kicker.textContent = m.subject.toUpperCase();
-    // Наступні кроки ще не працюють: показуємо їх як майбутні, без «виконано».
-    Array.from(stage.querySelectorAll('ol li')).slice(1).forEach(function (el) {
-      el.removeAttribute('aria-current'); el.style.opacity = '0.45';
-      const ic = el.firstElementChild; if (ic) { ic.innerHTML = ''; ic.style.background = 'transparent'; ic.style.border = '2px solid #E1DED6'; ic.style.boxSizing = 'border-box'; }
-      const t = el.lastElementChild; if (t) { t.style.fontWeight = '400'; t.style.color = '#5A5D66'; }
-    });
     Array.from(stage.querySelectorAll('p')).forEach(function (el) {
       if (/прийде сповіщення/.test(el.textContent)) el.textContent = 'Можна закрити застосунок: фото збережено в твоєму акаунті.';
     });
+    function mark(el, state) { // done | current | future
+      if (!el) return;
+      const ic = el.firstElementChild, t = el.lastElementChild;
+      el.style.opacity = state === 'future' ? '0.45' : '';
+      if (state === 'current') el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
+      if (ic && state !== 'done') { ic.innerHTML = ''; ic.style.background = 'transparent'; ic.style.border = '2px solid ' + (state === 'current' ? '#15171C' : '#E1DED6'); ic.style.boxSizing = 'border-box'; }
+      if (t) { t.style.fontWeight = state === 'current' ? '600' : '400'; t.style.color = state === 'future' ? '#5A5D66' : ''; }
+    }
+    function render(st) {
+      const s0 = steps[0];
+      if (st === 'review_text' || ['extract', 'review_extract', 'generating', 'audit', 'review_module', 'ready'].indexOf(st) !== -1) {
+        if (s0) s0.lastElementChild.textContent = 'Прочитали ' + (n || '') + ' фото';
+        steps.slice(1).forEach(function (el) { mark(el, 'future'); });
+        if (sub) sub.textContent = 'Текст із фото зараз звіряє людина. Потім Тяма складе розбір.';
+      } else if (st === 'failed') {
+        if (s0) { mark(s0, 'current'); s0.lastElementChild.textContent = 'Не вдалося прочитати фото. Пробуємо ще раз'; }
+        steps.slice(1).forEach(function (el) { mark(el, 'future'); });
+        if (!retried && m.lastRequest) { retried = true; startB0(m.lastRequest); }
+      } else {
+        if (s0) { mark(s0, 'current'); s0.lastElementChild.textContent = 'Читаємо ' + (n || '') + ' фото'; }
+        steps.slice(1).forEach(function (el) { mark(el, 'future'); });
+        if (sub) sub.textContent = 'Фото збережено. Читаємо текст зі сторінок.';
+      }
+    }
+    async function poll() {
+      if (B.cur().id !== 'Preparing') { clearInterval(prepTimer); return; }
+      if (!m.lastRequest) return render('review_text');
+      const r = await sb.from('tyamka_requests').select('status').eq('id', m.lastRequest).maybeSingle();
+      const st = r.data && r.data.status;
+      if (st === 'queued' && !retried) { retried = true; startB0(m.lastRequest); }
+      render(st || 'queued');
+      if (st && st !== 'queued' && st !== 'ocr' && st !== 'failed') clearInterval(prepTimer);
+    }
+    render('queued'); poll();
+    prepTimer = setInterval(poll, 5000);
   }
 
   // ---------- надсилання ----------
@@ -309,7 +338,13 @@
     });
     await clearDraft();
     setMeta({ sentCount: res.photo_count, subject: m.subject || null, lastRequest: rid });
+    startB0(rid);
     return res;
+  }
+
+  // Крок B0 на сервері: фото → текст. Запит повертається одразу, робота йде у фоні.
+  function startB0(rid) {
+    return sb.functions.invoke('tyamka-b0', { body: { request_id: rid } }).catch(function () {});
   }
 
   B.extend({

@@ -62,6 +62,16 @@
   .zoom { position: fixed; inset: 0; background: rgba(14,15,18,.92); z-index: 20; overflow: auto; cursor: zoom-out; }
   .zoom img { display: block; max-width: none; width: 160%; margin: 0 auto; }
   .note { font-size: 13px; color: var(--muted); }
+  .legend { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 0; }
+  .legend summary { cursor: pointer; padding: 14px 18px; font-weight: 700; font-size: 16px; list-style: none; display: flex; align-items: center; gap: 8px; }
+  .legend summary::-webkit-details-marker { display: none; }
+  .legend summary::after { content: '▾'; margin-left: auto; color: var(--muted); }
+  .legend[open] summary::after { content: '▴'; }
+  .legend .body { padding: 0 18px 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .legend h4 { margin: 0 0 6px; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .legend ol, .legend ul { margin: 0; padding-left: 20px; }
+  .legend li { margin: 4px 0; }
+  .legend .chip { display: inline-block; border-radius: 8px; padding: 0 6px; font-weight: 600; }
   @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } aside { border-right: 0; border-bottom: 1px solid var(--line); } .page { grid-template-columns: 1fr; } .photo { position: static; } }
 </style>
 </head>
@@ -71,6 +81,38 @@
   <span class="who" id="who"></span>
   <button id="out" hidden>Вийти</button>
 </header>
+<template id="legend-tpl"><details class="legend" id="legend">
+      <summary>Як працює звірка</summary>
+      <div class="body">
+        <div><h4>Що це</h4>
+          <p style="margin:0">Дитина сфотографувала сторінки. Модель переписала кожне фото в текст (крок B0). Тут людина перевіряє, що текст <b>точно як на фото</b>. Лише перевірений текст іде далі — на виписку (B1), з якої Тяма складає розбір.</p></div>
+        <div><h4>Що робити</h4>
+          <ol>
+            <li>Оберіть запит ліворуч — позначка <span class="badge todo">Звірити</span>.</li>
+            <li>Порівняйте текст праворуч із фото. Натисніть на фото, щоб збільшити.</li>
+            <li>Зніміть усі сумнівні місця <span class="chip" style="background:#FFFBE0;border:1.5px dashed #C9A800">[?1]</span>: оберіть варіант або виправте в тексті.</li>
+            <li>Натисніть <b>«Текст правильний»</b>. Помилилися — <b>«Змінити»</b>.</li>
+            <li>Коли звірено всі фото запиту, він стає <span class="badge done">Готово до виписки</span>.</li>
+          </ol></div>
+        <div><h4>Правила</h4>
+          <ul>
+            <li><b>Не виправляйте мову підручника</b>, навіть якщо там помилка чи кальки: потрібен текст як на сторінці.</li>
+            <li>Нічого не дописуйте від себе. Чого не видно на фото — того немає.</li>
+            <li>Порядок рядків — як на сторінці. Переліки — по пункту в рядку.</li>
+            <li>Рукопис учня показано окремо. У виписку він не йде, його не треба переносити в текст.</li>
+            <li>Червоний блок — модель просить звернути увагу (згин, обрізаний край). Якщо сторінку не прочитати — краще попросити дитину перезняти.</li>
+          </ul></div>
+        <div><h4>Позначки</h4>
+          <ul style="list-style:none;padding:0">
+            <li><span class="badge">Читаємо фото</span> модель ще працює — оновіть за хвилину</li>
+            <li><span class="badge todo">Звірити</span> чекає на вас</li>
+            <li><span class="badge err">Помилка B0</span> фото не прочиталось — дивіться причину</li>
+            <li><span class="badge done">Готово до виписки</span> усе звірено</li>
+            <li><span style="display:inline-block;width:14px;height:14px;border:2px solid var(--ok);border-radius:4px;vertical-align:-2px"></span> зелена рамка — сторінку звірено</li>
+          </ul>
+          <p class="note" style="margin:8px 0 0">Фото й тексти дітей бачать лише адміністратори. Не копіюйте їх у чати чи інші сервіси.</p></div>
+      </div>
+    </details></template>
 <div id="app"></div>
 
 <script src="vendor/supabase-2.120.0.js"></script>
@@ -126,7 +168,7 @@
       '<button id="reload" style="margin-top:8px">Оновити</button></aside><main id="main"></main></div>';
     document.getElementById('reload').onclick = function () { load(); };
     const list = document.getElementById('list');
-    if (!queue.length) { document.getElementById('main').innerHTML = '<p class="empty">Поки нічого звіряти. Коли дитина надішле фото, запит з’явиться тут.</p>'; return; }
+    if (!queue.length) { const mm = document.getElementById('main'); mm.innerHTML = '<p class="empty">Поки нічого звіряти. Коли дитина надішле фото, запит з’явиться тут.</p>'; addLegend(mm); return; }
     queue.forEach(function (q) {
       const st = STATUS[q.status] || [q.status, ''];
       const done = q.pages.filter(function (p) { return p.verified_at; }).length;
@@ -138,6 +180,15 @@
       b.onclick = function () { select(q.id); };
       list.appendChild(b);
     });
+  }
+
+  function addLegend(main) {
+    const tpl = document.getElementById('legend-tpl').content.cloneNode(true);
+    const d = tpl.querySelector('details');
+    let seen = false; try { seen = localStorage.getItem('tyama.review.legendSeen') === '1'; } catch (e) {}
+    d.open = !seen;
+    d.querySelector('summary').addEventListener('click', function () { try { localStorage.setItem('tyama.review.legendSeen', d.open ? '1' : '0'); } catch (e) {} });
+    main.insertBefore(tpl, main.firstChild);
   }
 
   async function select(id) {
@@ -153,7 +204,8 @@
       '<span>Учень: <b>' + esc(current.child && current.child.age ? (current.child.age >= 18 ? '18+' : current.child.age) + ' р.' : '—') + '</b></span></div>' +
       (current.error ? '<div class="issues" style="margin-top:12px"><b>B0 не вдався:</b> ' + esc(current.error) + '</div>' : '') +
       (current.status === 'ocr' ? '<p class="note">Фото ще читаються. Оновіть за хвилину.</p>' : '') +
-      '<p class="note" style="margin-top:12px">Звірте текст із фото. Сумнівні місця <b>[?N]</b> оберіть нижче або виправте вручну. Мову підручника не виправляйте: потрібен текст точно як на сторінці. Рукопис учня у виписку не йде.</p></div>';
+      '</div>';
+    addLegend(main);
     for (const p of current.pages) main.appendChild(await pageCard(p));
   }
 

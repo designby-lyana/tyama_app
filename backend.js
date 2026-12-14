@@ -101,7 +101,9 @@
   async function appGuard(id, params) {
     let st;
     try { st = await getStatus(); } catch (e) { return null; } // без мережі показуємо, що просили
+    const known = (window.SCREENS || []).some(function (s) { return s.id === id; });
     if (!st) return PUBLIC.indexOf(id) !== -1 ? null : 'Welcome';
+    if (!known) return home(st); // напр. повернення з листа: #access_token=…
     if (PUBLIC.indexOf(id) !== -1) return home(st);
     if (ANY_SIGNED_IN.indexOf(id) !== -1) return null;
     const active = st.consent === 'active';

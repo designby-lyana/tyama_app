@@ -45,11 +45,11 @@
   });
 
   SCREENS.push({
-    id: 'CodeEntry', title: '0а2. Код із пошти', props: {},
+    id: 'CodeEntry', title: '0а2. Посилання або код із пошти', props: {},
     template:
-      '<div style="' + WRAP + '">' + HEAD('Код із пошти', '') +
-      '<div style="display: flex; flex-direction: column; gap: 8px"><h1 style="' + H1 + '">Введи код</h1>' +
-      '<p style="' + SUB + '">Ми надіслали його на <b style="color: #15171C; font-weight: 600" data-slot="email"></b>. Якщо листа немає, глянь у «Спам».</p></div>' +
+      '<div style="' + WRAP + '">' + HEAD('Лист із пошти', '') +
+      '<div style="display: flex; flex-direction: column; gap: 8px"><h1 style="' + H1 + '">Перевір пошту</h1>' +
+      '<p style="' + SUB + '">Лист пішов на <b style="color: #15171C; font-weight: 600" data-slot="email"></b>. Натисни в ньому посилання — або введи код, якщо він є в листі. Листа немає? Глянь у «Спам».</p></div>' +
       '<input id="login-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" aria-label="Код із листа" style="' + INPUT + '; font-size: 24px; letter-spacing: 0.3em; text-align: center; font-weight: 600">' +
       '<div style="flex: 1"></div>' +
       '<div style="display: flex; flex-direction: column; gap: 12px">' +

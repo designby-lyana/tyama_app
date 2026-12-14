@@ -117,8 +117,9 @@
 
   const stage = document.getElementById('screen');
   const phone = document.getElementById('phone');
-  const list = document.getElementById('screen-list');
-  const titleEl = document.getElementById('screen-title');
+  const APP = document.body.dataset.mode === 'app';
+  const list = document.getElementById('screen-list') || document.createElement('ol');
+  const titleEl = document.getElementById('screen-title') || document.createElement('div');
 
   function show(id, params) {
     const s = byId[id] || SCREENS[0];
@@ -138,7 +139,7 @@
     const key = s.id + (vp ? '?' + vp + '=' + props[vp] : '');
     const label = VARIANT_LABELS[key] || s.title;
     titleEl.textContent = label;
-    document.title = label + ' — Тяма, прототип v2';
+    document.title = APP ? 'Тяма' : label + ' — Тяма, прототип v2';
     list.querySelectorAll('a').forEach(function (a) {
       if (a.dataset.key === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -159,8 +160,10 @@
   });
 
   function fit() {
-    const pad = window.innerWidth > 900 ? 48 : 0;
-    const k = Math.min((window.innerWidth - (window.innerWidth > 900 ? 360 : 0) - pad) / 390, (window.innerHeight - pad) / 844, window.innerWidth > 900 ? 1 : 10);
+    const wide = window.innerWidth > 900;
+    const pad = wide ? 48 : 0;
+    const side = wide && !APP ? 360 : 0;
+    const k = Math.min((window.innerWidth - side - pad) / 390, (window.innerHeight - pad) / 844, wide ? 1 : 10);
     phone.style.setProperty('--k', String(Math.max(0.4, k)));
   }
 
@@ -174,7 +177,8 @@
   }
   window.addEventListener('hashchange', route);
   window.addEventListener('resize', fit);
-  document.getElementById('menu-toggle').addEventListener('click', function () {
+  const toggle = document.getElementById('menu-toggle');
+  if (toggle) toggle.addEventListener('click', function () {
     document.body.classList.toggle('menu-open');
   });
   list.addEventListener('click', function () { document.body.classList.remove('menu-open'); });

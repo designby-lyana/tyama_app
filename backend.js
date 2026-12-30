@@ -1,4 +1,4 @@
-// Шар даних Тями: акаунт, вік, згода батьків, згода на ШІ (Supabase).
+// Шар даних онвоношо: акаунт, вік, згода батьків, згода на ШІ (Supabase).
 // Екрани з полотна (screens.js) не змінюються: тут лише перехоплюємо кнопки й підставляємо дані.
 (function () {
   'use strict';
@@ -56,11 +56,11 @@
     too_many_requests: 'Забагато листів за сьогодні. Спробуй завтра.',
     consent_active: 'Вік уже підтверджено. Щоб змінити, напиши нам.',
     over_email_send_rate_limit: 'Забагато кодів поспіль. Зачекай хвилину й спробуй ще.',
-    email_address_not_authorized: 'Поки Тяма в тесті, код приходить лише на пошти тестувальників.',
+    email_address_not_authorized: 'Поки онвоношо в тесті, код приходить лише на пошти тестувальників.',
     otp_expired: 'Код не підійшов або застарів. Надішли новий.',
     invalid_credentials: 'Код не підійшов. Перевір цифри.',
     no_ai_consent: 'Без згоди на ШІ фото не надсилаються. Її можна дати в налаштуваннях.',
-    too_many_photos: 'Забагато фото в одній тямці. Розбий на дві.'
+    too_many_photos: 'Забагато фото для одного розбору. Розбий на два.'
   };
   function errText(e) {
     const m = (e && (e.code || e.message)) || '';
@@ -98,7 +98,7 @@
   // ---------- застосунок дитини ----------
   const PUBLIC = ['Welcome', 'Signup', 'EmailEntry', 'CodeEntry'];
   const ONBOARD = ['Age', 'KidExplain', 'WaitParents', 'AiConsent'];
-  const ANY_SIGNED_IN = ['Ready']; // приклад тямки, поки чекаємо на батьків
+  const ANY_SIGNED_IN = ['Ready']; // приклад розбору, поки чекаємо на батьків
 
   async function appGuard(id, params) {
     let st;
@@ -189,14 +189,14 @@
     if (from === 'WaitParents' && to === 'ParentEmail') {
       let link = store.get('parentLink');
       try { if (!link || status.consent !== 'waiting_parent') link = await newParentLink(); } catch (e) { return toast(errText(e)); }
-      const msg = 'Привіт! Я реєструюся в Тямі, застосунку для підготовки до контрольних. Мені потрібна твоя згода. Відкрий посилання, там усе пояснено (діє 7 днів):';
+      const msg = 'Привіт! Я реєструюся в онвоношо, застосунку для підготовки до контрольних. Мені потрібна твоя згода. Відкрий посилання, там усе пояснено (діє 7 днів):';
       if (/месенджер/i.test(text) || /Надіслати в/i.test(text)) {
-        if (navigator.share) { try { await navigator.share({ title: 'Тяма: потрібна твоя згода', text: msg, url: link }); } catch (e) {} return; }
+        if (navigator.share) { try { await navigator.share({ title: 'Потрібна твоя згода для онвоношо', text: msg, url: link }); } catch (e) {} return; }
         try { await navigator.clipboard.writeText(msg + ' ' + link); toast('Посилання скопійовано. Встав його в месенджер батькам.'); } catch (e) { toast(link); }
         return;
       }
       const mail = (status && status.parent_email) || store.get('parentEmail') || '';
-      location.href = 'mailto:' + encodeURIComponent(mail) + '?subject=' + encodeURIComponent('Тяма: потрібна твоя згода') +
+      location.href = 'mailto:' + encodeURIComponent(mail) + '?subject=' + encodeURIComponent('Потрібна твоя згода для онвоношо') +
         '&body=' + encodeURIComponent(msg + '\n\n' + link);
       return;
     }
@@ -278,7 +278,7 @@
     q('close').onclick = function () { el.remove(); };
     q('out').onclick = async function () { await sb.auth.signOut(); forgetLocal(); el.remove(); go('Welcome'); };
     q('revoke').onclick = async function () {
-      if (q('revoke').dataset.sure !== '1') { q('revoke').dataset.sure = '1'; q('revoke').textContent = 'Точно? Тямки не створюватимуться'; return; }
+      if (q('revoke').dataset.sure !== '1') { q('revoke').dataset.sure = '1'; q('revoke').textContent = 'Точно? Розбори не створюватимуться'; return; }
       try { status = await rpc('revoke_my_ai_consent'); statusAt = Date.now(); store.set('parentLink', null); el.remove(); go(home(status)); } catch (e) { toast(errText(e)); }
     };
     q('del').onclick = async function () {
@@ -322,7 +322,7 @@
       try { req = await rpc('revoke_parent_consent', { p_token: token }); } catch (e) { return toast(errText(e)); }
       return go(parentScreen(req));
     }
-    if (/Як працює Тяма/.test(text)) return toast('Сторінка для батьків ще в роботі. Питання — на hello@tyama.study.');
+    if (/^Як працює/.test(text)) return toast('Сторінка для батьків ще в роботі. Питання — на hello@tyama.study.');
     if (/Політика приватності/.test(text)) return toast('Політика приватності з’явиться перед відкритим тестом.');
   }
   function parentDraw(id) {
@@ -330,15 +330,15 @@
     stage.querySelectorAll('[aria-label="Адреса сторінки в браузері"]').forEach(function (e) { e.style.display = 'none'; });
     if (id === 'ParentDone' && req) {
       const h1 = stage.querySelector('h1'), p = h1 && h1.nextElementSibling;
-      if (req.state === 'revoked' && h1) { h1.textContent = 'Згоду відкликано'; p.textContent = 'Тяма більше не надсилатиме матеріали дитини. Передумаєш — попроси дитину надіслати нове посилання.'; }
-      if (req.state === 'agreed' && p) p.textContent = 'Дитина побачить це в Тямі за кілька секунд. Цю сторінку можна закрити.';
+      if (req.state === 'revoked' && h1) { h1.textContent = 'Згоду відкликано'; p.textContent = 'Матеріали дитини більше не надсилатимуться в ШІ. Передумаєш — попроси дитину надіслати нове посилання.'; }
+      if (req.state === 'agreed' && p) p.textContent = 'Дитина побачить це в онвоношо за кілька секунд. Цю сторінку можна закрити.';
       stage.querySelectorAll('p').forEach(function (el) {
         if (/копія згоди/.test(el.textContent)) el.textContent = 'Відкликати згоду можна будь-коли за цим самим посиланням.';
       });
     }
     if (id === 'ParentExpired') {
       stage.querySelectorAll('p').forEach(function (el) {
-        if (/Надіслати лист ще раз/.test(el.textContent)) el.textContent = 'Попроси дитину відкрити Тяму й надіслати тобі нове посилання.';
+        if (/Надіслати лист ще раз/.test(el.textContent)) el.textContent = 'Попроси дитину відкрити онвоношо й надіслати тобі нове посилання.';
       });
     }
   }

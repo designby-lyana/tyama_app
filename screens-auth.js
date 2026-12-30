@@ -27,7 +27,7 @@
       '<div style="display: flex; flex-direction: column; gap: 10px">' +
       '<label for="login-mail" style="font-size: 15px; font-weight: 700">Твоя пошта</label>' +
       '<input id="login-mail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="ty@example.com" style="' + INPUT + '">' +
-      '<p style="margin: 0; font-size: 14px; line-height: 20px; color: #5A5D66">Пошту бачить лише Тяма. Вона потрібна, щоб увійти з іншого телефона.</p></div>' +
+      '<p style="margin: 0; font-size: 14px; line-height: 20px; color: #5A5D66">Пошту бачить лише онвоношо. Вона потрібна, щоб увійти з іншого телефона.</p></div>' +
       '<div style="flex: 1"></div>' +
       '<a href="V2-CodeEntry.dc.html" style="' + PRIMARY + '">Надіслати код</a></div>',
     make: function (DCLogic) {

@@ -1,5 +1,5 @@
 // Фото сторінок: камера, чернетка на телефоні, надсилання у сховище (Supabase Storage).
-// Екрани з полотна не змінюються: «2. Фото сторінок», «3. Перевір матеріали», «3а. Немає зв'язку», «4. Що розбираємо», «5. Готуємо тямку».
+// Екрани з полотна не змінюються: «2. Фото сторінок», «3. Перевір матеріали», «3а. Немає зв'язку», «4. Що розбираємо», «5. Готуємо розбір».
 (function () {
   'use strict';
   const B = window.TYAMA_BACKEND;
@@ -10,7 +10,7 @@
   const MAX_BYTES = 3800000;  // ліміт сховища 4 МБ
   const MAX_PHOTOS = 40;
 
-  // ---------- чернетка: фото лежать на телефоні, доки тямку не надіслано ----------
+  // ---------- чернетка: фото лежать на телефоні, доки фото не надіслано ----------
   const DB_NAME = 'tyama', STORE = 'draft-photos';
   let dbp = null;
   function db() {
@@ -79,7 +79,7 @@
   }
   async function addBlob(source) {
     await load();
-    if (photos.length >= MAX_PHOTOS) { B.toast('Досить фото для однієї тямки. Натисни «Готово».'); return null; }
+    if (photos.length >= MAX_PHOTOS) { B.toast('Досить фото для одного розбору. Натисни «Готово».'); return null; }
     const blob = await compress(source);
     if (!blob) { B.toast('Не вийшло обробити фото. Спробуй ще раз.'); return null; }
     const p = { id: crypto.randomUUID(), blob: blob, n: (photos.length ? photos[photos.length - 1].n : 0) + 1, uploaded: false };
@@ -290,7 +290,7 @@
       if (st === 'review_text' || ['extract', 'review_extract', 'generating', 'audit', 'review_module', 'ready'].indexOf(st) !== -1) {
         if (s0) s0.lastElementChild.textContent = 'Прочитали ' + (n || '') + ' фото';
         steps.slice(1).forEach(function (el) { mark(el, 'future'); });
-        if (sub) sub.textContent = 'Текст із фото зараз звіряє людина. Потім Тяма складе розбір.';
+        if (sub) sub.textContent = 'Текст із фото зараз звіряє людина. Потім складемо розбір.';
       } else if (st === 'failed') {
         if (s0) { mark(s0, 'current'); s0.lastElementChild.textContent = 'Не вдалося прочитати фото. Пробуємо ще раз'; }
         steps.slice(1).forEach(function (el) { mark(el, 'future'); });

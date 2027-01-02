@@ -46,3 +46,18 @@ screens.js генерується з полотна. photos.js змінює ці
 - `vendor/supabase-2.120.0.js` — бібліотека Supabase (локальна копія, щоб не залежати від CDN).
 
 Без збірки і залежностей; шрифт Onest з Google Fonts.
+
+## Застосунок для iPhone (Capacitor 9)
+Той самий вебкод, загорнутий у нативний проєкт `ios/` (Swift Package Manager, без CocoaPods).
+- Ідентифікатор: `app.onvonosho.ios` (тимчасовий — змінити до реєстрації в App Store Connect), назва під іконкою «онвоношо», лише iPhone, лише вертикально, мінімум iOS 16.
+- Іконка: версія 50, світла (Any) і темна (Dark), 1024 без прозорості. Заставка — тло #F6F5F1.
+- У застосунок іде лише `www/` (збирає `scripts/build-www.mjs`): без review.html, screens.html і zgoda.html.
+- Вхід у застосунку — кодом із листа: посилання з листа відкривається в Safari, а не в застосунку.
+
+**Збірка на Mac** (Node 24+, Xcode 26+):
+```
+npm install
+npm run ios        # збирає www/, синхронізує ios/ і відкриває Xcode
+```
+У Xcode: Signing & Capabilities → Team (акаунт розробника), далі запуск на iPhone або Product → Archive.
+Ще не зроблено: PrivacyInfo.xcprivacy, нативні функції проти відмови 4.2 (сканер документів, Sign in with Apple).

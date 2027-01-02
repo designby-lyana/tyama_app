@@ -1,0 +1,17 @@
+{
+  "name": "onvonosho",
+  "private": true,
+  "version": "0.1.0",
+  "description": "онвоношо — застосунок для iPhone (Capacitor) з того самого вебкоду",
+  "scripts": {
+    "build": "node scripts/build-www.mjs",
+    "ios": "npm run build && npx cap sync ios && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.2.1",
+    "@capacitor/ios": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}

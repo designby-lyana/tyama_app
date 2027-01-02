@@ -1,0 +1,6 @@
+{
+  "appId": "app.onvonosho.ios",
+  "appName": "онвоношо",
+  "webDir": "www",
+  "ios": { "contentInset": "never" }
+}
